@@ -1,14 +1,14 @@
 {
   "resources": [
- {
-    "id": "song_of_healing",
-    "category": "partituras",
-    "songId": "song_of_healing",
-    "songTitle": "Song_of_Healing",
-    "title": "Piano",
-    "file": "assets/partituras/song_of_healing/Song of Healing - Piano.pdf",
-    "format": "PDF"
-  }
+{
+  "id": "song-of-healing-piano",
+  "category": "partituras",
+  "songId": "song-of-healing",
+  "songTitle": "Song of Healing",
+  "title": "Piano",
+  "file": "assets/partituras/song-of-healing/Song of Healing - Piano.pdf",
+  "format": "PDF"
+}
   ],
   "events": [
     {
