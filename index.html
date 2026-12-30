@@ -59,8 +59,13 @@
       </section>
 
       <section class="view-section library-view" id="view-partituras" aria-labelledby="library-title">
-        <div class="page-intro"><div><div class="eyebrow muted-eyebrow">BIBLIOTECA MUSICAL</div><h1 id="library-title">Partituras</h1><p>Obras y material de estudio de la orquesta.</p></div><div class="manifest-label">Catálogo editable <code>catalog.json</code></div></div>
-        <div class="library-toolbar"><label class="search-box"><span aria-hidden="true">⌕</span><input type="search" id="search-partituras" placeholder="Buscar por título, compositor..." aria-label="Buscar partituras"></label><select class="filter-select" id="filter-partituras" aria-label="Filtrar partituras"><option value="todas">Todas las obras</option><option value="Clásica">Clásica</option><option value="Contemporánea">Contemporánea</option><option value="Banda sonora">Banda sonora</option></select><span class="result-count" id="result-partituras"></span></div>
+        <div class="page-intro"><div><div class="eyebrow muted-eyebrow">BIBLIOTECA MUSICAL</div><h1 id="library-title">Partituras</h1><p>Cada canción abre una carpeta con sus partituras y partes.</p></div><div class="manifest-label">Catálogo editable <code>catalog.json</code></div></div>
+        <div class="library-toolbar"><label class="search-box"><span aria-hidden="true">⌕</span><input type="search" id="search-partituras" placeholder="Buscar canción, compositor o parte..." aria-label="Buscar canciones o partes"></label><select class="filter-select" id="filter-partituras" aria-label="Filtrar partituras"><option value="">Todas las canciones</option></select><span class="result-count" id="result-partituras"></span></div>
+        <div class="song-folder-header" id="song-folder-header" hidden>
+          <button class="folder-back" id="song-folder-back" type="button"><span aria-hidden="true">←</span> Volver a canciones</button>
+          <div class="song-folder-heading"><div class="eyebrow muted-eyebrow">CARPETA DE CANCIÓN</div><h2 id="song-folder-title"></h2><p id="song-folder-subtitle"></p></div>
+          <code class="folder-path" id="song-folder-path"></code>
+        </div>
         <div class="resource-grid" id="grid-partituras"></div>
       </section>
 

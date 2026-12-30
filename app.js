@@ -7,6 +7,7 @@
   let resources = [];
   let events = [];
   let catalogError = "";
+  let selectedSongId = "";
   let calendarMonth = new Date();
   let selectedCalendarDate = "";
 
@@ -37,15 +38,28 @@
     if (!item || typeof item !== "object" || !item.id || !item.title || !categories.includes(item.category)) {
       throw new Error("Cada recurso necesita id, título y una categoría válida.");
     }
+    const file = String(item.file || "");
+    const href = resolveResourcePath(file);
+    if (item.category === "partituras") {
+      if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.songId || "") || !item.songTitle) {
+        throw new Error("Cada partitura necesita songId y songTitle para agruparse en su carpeta de canción.");
+      }
+      if (!file.startsWith(`assets/partituras/${item.songId}/`)) {
+        throw new Error(`La partitura debe guardarse dentro de assets/partituras/${item.songId}/.`);
+      }
+    }
     return {
       id: String(item.id),
       title: String(item.title),
       category: item.category,
       subtitle: String(item.subtitle || ""),
       tag: String(item.tag || categoryLabels[item.category]),
-      file: String(item.file || ""),
-      href: resolveResourcePath(item.file),
-      format: String(item.format || item.file.split(".").pop().toUpperCase())
+      file,
+      href,
+      format: String(item.format || file.split(".").pop().toUpperCase()),
+      songId: String(item.songId || ""),
+      songTitle: String(item.songTitle || ""),
+      composer: String(item.composer || "")
     };
   }
 
@@ -73,25 +87,90 @@
     }
     resources = catalog.resources.map(validateResource);
     events = catalog.events.map(validateEvent);
+    const songTitles = new Map();
+    resources.filter(resource => resource.category === "partituras").forEach(resource => {
+      const existingTitle = songTitles.get(resource.songId);
+      if (existingTitle && existingTitle !== resource.songTitle) {
+        throw new Error(`Todas las partes de ${resource.songId} deben usar el mismo songTitle.`);
+      }
+      songTitles.set(resource.songId, resource.songTitle);
+    });
     $("#catalog-status").textContent = `${resources.length} recursos · ${events.length} fechas`;
   }
 
-  function setView(view) {
-    if (!["inicio", ...categories, "calendario"].includes(view)) view = "inicio";
+  function renderRoute() {
+    const route = location.hash.slice(1).split("/");
+    let view = route[0] || "inicio";
+    let songId = "";
+    if (view === "partituras" && route[1]) {
+      try {
+        songId = decodeURIComponent(route.slice(1).join("/"));
+      } catch {
+        songId = "";
+      }
+      if (!getSongGroups().some(group => group.id === songId)) {
+        songId = "";
+        history.replaceState(null, "", "#partituras");
+      }
+    }
+    if (!["inicio", ...categories, "calendario"].includes(view)) {
+      view = "inicio";
+      history.replaceState(null, "", "#inicio");
+    }
+    selectedSongId = songId;
     $$(".view-section").forEach(section => section.classList.toggle("active", section.id === `view-${view}`));
     $$(".nav-link").forEach(link => link.classList.toggle("active", link.dataset.view === view));
     $("#breadcrumb-current").textContent = view === "inicio" ? "Inicio" : categoryLabels[view] || "Calendario";
     document.title = `${view === "inicio" ? "Inicio" : categoryLabels[view] || "Calendario"} — Compás`;
-    if (location.hash !== `#${view}`) history.replaceState(null, "", `#${view}`);
     if (view === "calendario") renderCalendar();
+    if (view === "partituras") renderLibrary("partituras");
     if (view === "inicio") renderUpcoming();
     window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function navigateTo(view) {
+    const hash = `#${view}`;
+    if (location.hash !== hash) history.pushState(null, "", hash);
+    renderRoute();
+  }
+
+  function openSongFolder(songId) {
+    history.pushState({ folderParent: location.hash || "#partituras" }, "", `#partituras/${encodeURIComponent(songId)}`);
+    renderRoute();
+  }
+
+  function closeSongFolder() {
+    if (history.state && history.state.folderParent) {
+      history.back();
+      return;
+    }
+    navigateTo("partituras");
+  }
+
+  function getSongGroups() {
+    const groups = new Map();
+    resources.filter(resource => resource.category === "partituras").forEach(resource => {
+      if (!groups.has(resource.songId)) {
+        groups.set(resource.songId, {
+          id: resource.songId,
+          title: resource.songTitle,
+          composer: resource.composer,
+          parts: []
+        });
+      }
+      const group = groups.get(resource.songId);
+      if (!group.composer && resource.composer) group.composer = resource.composer;
+      group.parts.push(resource);
+    });
+    return [...groups.values()].sort((a, b) => a.title.localeCompare(b.title, "es"));
   }
 
   function renderCounts() {
     categories.forEach(category => {
       const target = $(`[data-count="${category}"]`);
-      target.textContent = resources.filter(resource => resource.category === category).length;
+      target.textContent = category === "partituras"
+        ? getSongGroups().length
+        : resources.filter(resource => resource.category === category).length;
     });
   }
 
@@ -99,16 +178,34 @@
     const select = $(`#filter-${category}`);
     const selected = select.value;
     const tags = [...new Set(resources.filter(resource => resource.category === category).map(resource => resource.tag))].sort((a, b) => a.localeCompare(b, "es"));
-    select.innerHTML = `<option value="">${category === "partituras" ? "Todas las obras" : `Todos los ${category === "videos" ? "videos" : "audios"}`}</option>${tags.map(tag => `<option value="${escapeHtml(tag)}">${escapeHtml(tag)}</option>`).join("")}`;
+    const label = category === "partituras" ? "Todas las canciones" : `Todos los ${category === "videos" ? "videos" : "audios"}`;
+    select.innerHTML = `<option value="">${label}</option>${tags.map(tag => `<option value="${escapeHtml(tag)}">${escapeHtml(tag)}</option>`).join("")}`;
     if (tags.includes(selected)) select.value = selected;
   }
 
-  function emptyResourceState(category) {
+  function emptyResourceState(category, folderOpen = false) {
     if (catalogError) {
       return `<div class="empty-state"><span>!</span><h3>No se pudo cargar el catálogo</h3><p>${escapeHtml(catalogError)} Revisa el archivo <code>catalog.json</code> en la raíz del repositorio.</p></div>`;
     }
+    if (category === "partituras" && folderOpen) {
+      return '<div class="empty-state"><span>♬</span><h3>No hay partes que coincidan</h3><p>Prueba con otra búsqueda o filtro para ver las partituras de esta canción.</p></div>';
+    }
+    if (category === "partituras") {
+      return '<div class="empty-state"><span>♬</span><h3>Aún no hay canciones</h3><p>Crea una carpeta por canción en <code>assets/partituras/</code> y registra cada PDF en <code>catalog.json</code> usando el mismo <code>songId</code> y <code>songTitle</code>.</p></div>';
+    }
     const label = category === "partituras" ? "partituras" : category === "videos" ? "videos" : "audios";
     return `<div class="empty-state"><span>${icons[category]}</span><h3>Aún no hay ${label}</h3><p>Sube el archivo a <code>assets/${category}/</code>, agrégalo en <code>catalog.json</code> y publica los cambios del repositorio.</p></div>`;
+  }
+
+  function songFolderCard(group) {
+    const partCount = group.parts.length;
+    const detail = group.composer || `${partCount} ${partCount === 1 ? "partitura" : "partituras"}`;
+    return `<article class="resource-card song-folder-card">
+      <button class="folder-open" type="button" data-open-song="${escapeHtml(group.id)}" aria-label="Abrir carpeta de ${escapeHtml(group.title)}">
+        <span class="folder-art"><span class="folder-icon" aria-hidden="true"><span>♫</span></span><span class="art-label">${partCount} ${partCount === 1 ? "PARTE" : "PARTES"}</span></span>
+        <span class="folder-info"><span class="resource-meta">CANCIÓN · ${escapeHtml(group.id)}</span><strong>${escapeHtml(group.title)}</strong><span class="resource-subtitle">${escapeHtml(detail)}</span><span class="folder-action">Abrir carpeta <span aria-hidden="true">↗</span></span></span>
+      </button>
+    </article>`;
   }
 
   function resourceCard(resource) {
@@ -123,11 +220,48 @@
   function renderLibrary(category) {
     const search = $(`#search-${category}`).value.trim().toLocaleLowerCase("es");
     const filter = $(`#filter-${category}`).value;
+    if (category === "partituras") {
+      renderSongFolders(search, filter);
+      return;
+    }
     const filtered = resources.filter(resource => resource.category === category)
       .filter(resource => !filter || resource.tag === filter)
       .filter(resource => !search || `${resource.title} ${resource.subtitle} ${resource.tag} ${resource.file}`.toLocaleLowerCase("es").includes(search));
     $(`#result-${category}`).textContent = `${filtered.length} ${filtered.length === 1 ? "recurso" : "recursos"}`;
     $(`#grid-${category}`).innerHTML = filtered.length ? filtered.map(resourceCard).join("") : emptyResourceState(category);
+  }
+
+  function renderSongFolders(search, filter) {
+    const header = $("#song-folder-header");
+    const groups = getSongGroups();
+    const group = groups.find(item => item.id === selectedSongId);
+    if (group) {
+      header.hidden = false;
+      $("#song-folder-title").textContent = group.title;
+      $("#song-folder-subtitle").textContent = group.composer || `${group.parts.length} partituras y partes`;
+      $("#song-folder-path").textContent = `assets/partituras/${group.id}/`;
+      const groupMatchesSearch = !search || `${group.title} ${group.id} ${group.composer}`.toLocaleLowerCase("es").includes(search);
+      const parts = group.parts.filter(resource => !filter || resource.tag === filter)
+        .filter(resource => groupMatchesSearch || `${resource.title} ${resource.subtitle} ${resource.tag} ${resource.file}`.toLocaleLowerCase("es").includes(search));
+      $("#result-partituras").textContent = `${parts.length} ${parts.length === 1 ? "partitura" : "partituras"}`;
+      $("#grid-partituras").innerHTML = parts.length ? parts.map(resourceCard).join("") : emptyResourceState("partituras", true);
+      return;
+    }
+
+    header.hidden = true;
+    const visibleGroups = groups.filter(item => {
+      const matchesFilter = !filter || item.parts.some(part => part.tag === filter);
+      const matchesSearch = !search || `${item.title} ${item.id} ${item.composer} ${item.parts.map(part => `${part.title} ${part.subtitle} ${part.tag}`).join(" ")}`.toLocaleLowerCase("es").includes(search);
+      return matchesFilter && matchesSearch;
+    });
+    $("#result-partituras").textContent = `${visibleGroups.length} ${visibleGroups.length === 1 ? "canción" : "canciones"}`;
+    if (visibleGroups.length) {
+      $("#grid-partituras").innerHTML = visibleGroups.map(songFolderCard).join("");
+    } else if (groups.length && !catalogError) {
+      $("#grid-partituras").innerHTML = '<div class="empty-state"><span>⌕</span><h3>No encontramos canciones</h3><p>Prueba con otro título, compositor o parte.</p></div>';
+    } else {
+      $("#grid-partituras").innerHTML = emptyResourceState("partituras");
+    }
   }
 
   function eventDateParts(dateString) {
@@ -225,10 +359,19 @@
   }
 
   document.addEventListener("click", event => {
+    const folderControl = event.target.closest("[data-open-song]");
+    if (folderControl) {
+      openSongFolder(folderControl.dataset.openSong);
+      return;
+    }
+    if (event.target.closest("#song-folder-back")) {
+      closeSongFolder();
+      return;
+    }
     const viewControl = event.target.closest("[data-view]");
     if (viewControl) {
       event.preventDefault();
-      setView(viewControl.dataset.view);
+      navigateTo(viewControl.dataset.view);
       return;
     }
     const detailControl = event.target.closest("[data-detail]");
@@ -251,7 +394,8 @@
   $("#next-month").addEventListener("click", () => { calendarMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + 1, 1); selectedCalendarDate = ""; renderCalendar(); });
   $("#today-button").addEventListener("click", () => { calendarMonth = new Date(); selectedCalendarDate = localDate(new Date()); renderCalendar(); });
   $("#detail-dialog").addEventListener("click", event => { if (event.target === event.currentTarget) $("#detail-dialog").close(); });
-  window.addEventListener("hashchange", () => setView(location.hash.slice(1) || "inicio"));
+  window.addEventListener("hashchange", renderRoute);
+  window.addEventListener("popstate", renderRoute);
 
   async function initialize() {
     $("#today-label").textContent = new Intl.DateTimeFormat("es", { weekday: "short", day: "numeric", month: "short" }).format(new Date());
@@ -267,8 +411,7 @@
     categories.forEach(renderLibrary);
     renderCounts();
     renderUpcoming();
-    const initialView = location.hash.slice(1);
-    setView(initialView && ["inicio", ...categories, "calendario"].includes(initialView) ? initialView : "inicio");
+    renderRoute();
   }
 
   initialize();
