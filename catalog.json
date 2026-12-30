@@ -3,8 +3,10 @@
  {
     "id": "song-of-healing-piano",
     "category": "partituras",
-    "title": "Song of Healing - Piano",
-    "file": "assets/partituras/Song of Healing - Piano.pdf",
+    "songId": "song-of-healing-piano",
+    "songTitle": "Song of Healing",
+    "title": "Piano",
+    "file": "assets/partituras/song-of-healing-piano/piano.pdf",
     "format": "PDF"
   }
   ],
