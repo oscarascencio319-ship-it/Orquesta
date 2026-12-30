@@ -8,6 +8,33 @@
   "title": "Piano",
   "file": "assets/partituras/song-of-healing/Song of Healing - Piano.pdf",
   "format": "PDF"
+},
+{
+  "id": "song-of-healing-ocarina",
+  "category": "partituras",
+  "songId": "song-of-healing",
+  "songTitle": "Song of Healing",
+  "title": "Ocarina",
+  "file": "assets/partituras/song-of-healing/Song of Healing - Ocarina.pdf",
+  "format": "PDF"
+},
+{
+  "id": "song-of-healing-violin-1",
+  "category": "partituras",
+  "songId": "song-of-healing",
+  "songTitle": "Song of Healing",
+  "title": "Violin I",
+  "file": "assets/partituras/song-of-healing/Song of Healing - Violin I.pdf",
+  "format": "PDF"
+},
+{
+  "id": "song-of-healing-violin-2",
+  "category": "partituras",
+  "songId": "song-of-healing",
+  "songTitle": "Song of Healing",
+  "title": "Violin II",
+  "file": "assets/partituras/song-of-healing/Song of Healing - Violin II.pdf",
+  "format": "PDF"
 }
   ],
   "events": [
