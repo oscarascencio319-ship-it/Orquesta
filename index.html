@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172622">
+  <meta name="description" content="El espacio de trabajo de tu orquesta: partituras, grabaciones y calendario en un solo lugar.">
+  <title>Compás — Recursos de orquesta</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Navegación principal">
+      <a class="brand" href="#inicio" data-view="inicio" aria-label="Compás, inicio">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M9 29V12l20-4v17M9 17l20-4"/><ellipse cx="6.5" cy="30" rx="4" ry="2.8"/><ellipse cx="26.5" cy="26" rx="4" ry="2.8"/></svg></span>
+        <span><strong>compás</strong><small>ESPACIO DE ORQUESTA</small></span>
+      </a>
+      <div class="side-label">ESPACIO DE TRABAJO</div>
+      <nav class="side-nav">
+        <a href="#inicio" class="nav-link active" data-view="inicio"><span class="nav-icon">⌂</span>Inicio</a>
+        <a href="#partituras" class="nav-link" data-view="partituras"><span class="nav-icon">♬</span>Partituras<span class="nav-count" data-count="partituras">0</span></a>
+        <a href="#videos" class="nav-link" data-view="videos"><span class="nav-icon">▷</span>Videos<span class="nav-count" data-count="videos">0</span></a>
+        <a href="#calendario" class="nav-link" data-view="calendario"><span class="nav-icon">▦</span>Calendario</a>
+        <a href="#audios" class="nav-link" data-view="audios"><span class="nav-icon">♫</span>Audios<span class="nav-count" data-count="audios">0</span></a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sync-card"><span class="sync-dot"></span><div><strong>Catálogo del repositorio</strong><small id="catalog-status">Cargando catalog.json…</small></div></div>
+        <div class="profile"><div class="avatar">OM</div><div><strong>Orquesta Metropolitana</strong><small>Espacio de ensayo</small></div></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="mobile-brand"><span class="brand-mark small-mark" aria-hidden="true">♫</span><strong>compás</strong></div>
+        <div class="breadcrumb"><span>Orquesta Metropolitana</span><span class="crumb-slash">/</span><strong id="breadcrumb-current">Inicio</strong></div>
+        <div class="topbar-actions"><span class="today-label" id="today-label"></span><button class="avatar top-avatar" aria-label="Perfil de Orquesta Metropolitana">OM</button></div>
+      </header>
+
+      <section class="view-section active" id="view-inicio" aria-labelledby="welcome-title">
+        <div class="welcome-banner">
+          <div class="welcome-copy"><div class="eyebrow"><span class="eyebrow-dot"></span> TU MÚSICA, EN ORDEN</div><h1 id="welcome-title">Todo listo para<br><em>la próxima función.</em></h1><p>Partituras, ensayos y grabaciones de la orquesta, en un solo lugar.</p><button class="button button-light" data-view="calendario">Ver próximos ensayos <span aria-hidden="true">↗</span></button></div>
+          <div class="banner-art" aria-hidden="true"><div class="art-sun"></div><div class="art-arch"></div><div class="art-note note-one">♪</div><div class="art-note note-two">♫</div><div class="art-orbit"></div><div class="art-caption">MÚSICA QUE<br>NOS ENCUENTRA</div></div>
+          <div class="banner-number">01 <span>—</span> 04</div>
+        </div>
+
+        <div class="section-heading"><div><div class="eyebrow muted-eyebrow">ACCESO RÁPIDO</div><h2>¿Qué estás buscando?</h2></div><span class="heading-note">Tu espacio, siempre a tiempo.</span></div>
+        <div class="shortcut-grid">
+          <button class="shortcut-card score-card" data-view="partituras"><span class="shortcut-icon">♬</span><span class="shortcut-index">01 / BIBLIOTECA</span><strong>Partituras</strong><span class="shortcut-desc">Obras, arreglos y material de estudio</span><span class="shortcut-arrow">↗</span></button>
+          <button class="shortcut-card video-card" data-view="videos"><span class="shortcut-icon">▷</span><span class="shortcut-index">02 / GRABACIONES</span><strong>Videos</strong><span class="shortcut-desc">Conciertos y ensayos grabados</span><span class="shortcut-arrow">↗</span></button>
+          <button class="shortcut-card calendar-card" data-view="calendario"><span class="shortcut-icon">▦</span><span class="shortcut-index">03 / AGENDA</span><strong>Calendario</strong><span class="shortcut-desc">Presentaciones, ensayos y encuentros</span><span class="shortcut-arrow">↗</span></button>
+          <button class="shortcut-card audio-card" data-view="audios"><span class="shortcut-icon">♫</span><span class="shortcut-index">04 / GRABACIONES</span><strong>Audios</strong><span class="shortcut-desc">Referencias, pistas y grabaciones</span><span class="shortcut-arrow">↗</span></button>
+        </div>
+
+        <div class="dashboard-bottom">
+          <section class="panel next-panel"><div class="panel-heading"><div><div class="eyebrow muted-eyebrow">LO QUE VIENE</div><h2>Próximas fechas</h2></div><button class="text-button" data-view="calendario">Ver calendario <span>↗</span></button></div><div id="upcoming-events" class="upcoming-list"></div></section>
+          <aside class="note-panel"><span class="note-spark">✳</span><div class="eyebrow muted-eyebrow">UN RECORDATORIO</div><h3>La música se hace en equipo.</h3><p>Comparte el material de ensayo con tu sección y lleguen preparados al próximo encuentro.</p><button class="text-button" data-view="partituras">Explorar biblioteca <span>↗</span></button></aside>
+        </div>
+        <p class="storage-notice"><span aria-hidden="true">ⓘ</span> Los recursos y fechas visibles se leen del catálogo y los archivos del repositorio.</p>
+      </section>
+
+      <section class="view-section library-view" id="view-partituras" aria-labelledby="library-title">
+        <div class="page-intro"><div><div class="eyebrow muted-eyebrow">BIBLIOTECA MUSICAL</div><h1 id="library-title">Partituras</h1><p>Obras y material de estudio de la orquesta.</p></div><div class="manifest-label">Catálogo editable <code>catalog.json</code></div></div>
+        <div class="library-toolbar"><label class="search-box"><span aria-hidden="true">⌕</span><input type="search" id="search-partituras" placeholder="Buscar por título, compositor..." aria-label="Buscar partituras"></label><select class="filter-select" id="filter-partituras" aria-label="Filtrar partituras"><option value="todas">Todas las obras</option><option value="Clásica">Clásica</option><option value="Contemporánea">Contemporánea</option><option value="Banda sonora">Banda sonora</option></select><span class="result-count" id="result-partituras"></span></div>
+        <div class="resource-grid" id="grid-partituras"></div>
+      </section>
+
+      <section class="view-section library-view" id="view-videos" aria-labelledby="library-title-videos">
+        <div class="page-intro"><div><div class="eyebrow muted-eyebrow">ARCHIVO AUDIOVISUAL</div><h1 id="library-title-videos">Videos</h1><p>Conciertos, ensayos y momentos de la orquesta.</p></div><div class="manifest-label">Catálogo editable <code>catalog.json</code></div></div>
+        <div class="library-toolbar"><label class="search-box"><span aria-hidden="true">⌕</span><input type="search" id="search-videos" placeholder="Buscar videos..." aria-label="Buscar videos"></label><select class="filter-select" id="filter-videos" aria-label="Filtrar videos"><option value="todos">Todos los videos</option><option value="Concierto">Concierto</option><option value="Ensayo">Ensayo</option></select><span class="result-count" id="result-videos"></span></div>
+        <div class="resource-grid" id="grid-videos"></div>
+      </section>
+
+      <section class="view-section library-view" id="view-audios" aria-labelledby="library-title-audios">
+        <div class="page-intro"><div><div class="eyebrow muted-eyebrow">ARCHIVO SONORO</div><h1 id="library-title-audios">Audios</h1><p>Referencias, pistas y grabaciones para estudiar.</p></div><div class="manifest-label">Catálogo editable <code>catalog.json</code></div></div>
+        <div class="library-toolbar"><label class="search-box"><span aria-hidden="true">⌕</span><input type="search" id="search-audios" placeholder="Buscar audios..." aria-label="Buscar audios"></label><select class="filter-select" id="filter-audios" aria-label="Filtrar audios"><option value="todos">Todos los audios</option><option value="Referencia">Referencia</option><option value="Ensayo">Ensayo</option><option value="Pista">Pista</option></select><span class="result-count" id="result-audios"></span></div>
+        <div class="resource-grid" id="grid-audios"></div>
+      </section>
+
+      <section class="view-section calendar-view" id="view-calendario" aria-labelledby="calendar-title">
+        <div class="page-intro"><div><div class="eyebrow muted-eyebrow">AGENDA DE LA ORQUESTA</div><h1 id="calendar-title">Calendario</h1><p>Ensayos, presentaciones y fechas importantes.</p></div><div class="manifest-label">Fechas en <code>catalog.json</code></div></div>
+        <div class="calendar-layout">
+          <section class="panel calendar-panel"><div class="calendar-controls"><div><div class="eyebrow muted-eyebrow">AGENDA MENSUAL</div><h2 id="calendar-month"></h2></div><div class="month-actions"><button class="icon-button" id="prev-month" aria-label="Mes anterior">←</button><button class="today-button" id="today-button">Hoy</button><button class="icon-button" id="next-month" aria-label="Mes siguiente">→</button></div></div><div class="calendar-grid" id="calendar-grid"></div><div class="calendar-legend"><span><i class="legend-dot rehearsal-dot"></i>Ensayo</span><span><i class="legend-dot concert-dot"></i>Presentación</span><span><i class="legend-dot other-dot"></i>Otro</span></div></section>
+          <aside class="panel agenda-panel"><div class="panel-heading"><div><div class="eyebrow muted-eyebrow">EN TU AGENDA</div><h2 id="agenda-heading">Fechas próximas</h2></div></div><div id="agenda-list" class="agenda-list"></div></aside>
+        </div>
+        <p class="storage-notice"><span aria-hidden="true">ⓘ</span> Para publicar cambios, edita la sección <code>events</code> de <code>catalog.json</code> y súbela al repositorio.</p>
+      </section>
+
+      <footer class="site-footer"><span>COMPÁS <i>·</i> ESPACIO DE ORQUESTA</span><span>Hecho para sonar en conjunto.</span></footer>
+    </main>
+  </div>
+
+  <dialog class="detail-dialog" id="detail-dialog" aria-label="Detalles del recurso"><div id="detail-content"></div></dialog>
+  <script src="app.js"></script>
+</body>
+</html>

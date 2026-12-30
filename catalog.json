@@ -1,0 +1,29 @@
+{
+  "resources": [],
+  "events": [
+    {
+      "id": "ensayo-general-enero",
+      "title": "Ensayo general",
+      "type": "Ensayo",
+      "date": "2027-01-03",
+      "time": "17:30",
+      "location": "Auditorio Central"
+    },
+    {
+      "id": "concierto-ano-nuevo",
+      "title": "Concierto de Año Nuevo",
+      "type": "Presentación",
+      "date": "2027-01-10",
+      "time": "19:00",
+      "location": "Teatro Municipal"
+    },
+    {
+      "id": "lectura-repertorio",
+      "title": "Lectura de repertorio",
+      "type": "Ensayo",
+      "date": "2027-01-16",
+      "time": "16:00",
+      "location": "Sala de ensayos"
+    }
+  ]
+}
